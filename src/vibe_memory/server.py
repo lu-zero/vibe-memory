@@ -1,20 +1,12 @@
-#!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.10"
-# dependencies = []
-# ///
-
-"""MCP stdio server: newline-delimited JSON-RPC over stdin/stdout, zero dependencies."""
+"""MCP stdio server: newline-delimited JSON-RPC over stdin/stdout."""
 
 from __future__ import annotations
 
 import json
-import sys
 import os
-from pathlib import Path
+import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import memory_core as mc
+from vibe_memory import core as mc
 
 TOOLS = [
     {
@@ -24,14 +16,11 @@ TOOLS = [
     }
 ]
 
-
 def ok(text):
     return {"content": [{"type": "text", "text": text}], "isError": False}
 
-
 def err(text):
     return {"content": [{"type": "text", "text": f"error: {text}"}], "isError": True}
-
 
 def handle_tool_call(args):
     cmd = args.get("command")
@@ -82,7 +71,6 @@ def handle_tool_call(args):
         return err(derr) if derr else ok(result)
     return err(f"unhandled command {cmd}")
 
-
 def dispatch(msg):
     method = msg.get("method")
     msg_id = msg.get("id")
@@ -114,7 +102,6 @@ def dispatch(msg):
         }
     return None  # notification
 
-
 def main():
     for line in sys.stdin:
         line = line.strip()
@@ -128,7 +115,6 @@ def main():
         if reply is not None:
             sys.stdout.write(json.dumps(reply) + "\n")
             sys.stdout.flush()
-
 
 if __name__ == "__main__":
     main()

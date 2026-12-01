@@ -1,0 +1,19 @@
+[project]
+name = "vibe-memory"
+version = "0.1.0"
+description = "Persistent, project-scoped memory for Vibe, on-disk compatible with maki"
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "lu-zero" }]
+
+[project.scripts]
+vibe-memory-server = "vibe_memory.server:main"
+vibe-memory-session-hook = "vibe_memory.hooks:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vibe_memory"]

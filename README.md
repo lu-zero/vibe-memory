@@ -28,14 +28,25 @@ by one agent are visible to the other.
 
 ## Install
 
+Two parts: the executable on `PATH` (a uv tool) and the plugin package for Vibe.
+
 ```sh
+uv tool install git+https://github.com/lu-zero/vibe-memory
 git clone https://github.com/lu-zero/vibe-memory ~/.vibe/plugins/vibe-memory
 ```
 
-Then run `/reload` in Vibe (or restart). Both entry points launch through `uv run`
-(PEP 723 metadata), so any Python >= 3.10 is used — uv fetches a managed interpreter
-if needed. Zero third-party dependencies. maki is *not* required; if it is
+Then run `/reload` in Vibe (or restart). Zero third-party dependencies; uv
+resolves a Python >= 3.10 at install time. maki is *not* required; if it is
 installed, both tools share the store.
+
+## Development
+
+The repo doubles as the plugin package and the Python project. `uv run` builds
+a project environment on the fly, no install needed:
+
+```sh
+python3 tests/run_tests.py    # or: uv run tests/run_tests.py
+```
 
 ## How it works
 
@@ -43,10 +54,10 @@ Vibe spawns plugin MCP servers with the plugin root as cwd and no session
 information, so the plugin carries the session context itself:
 
 ```
-session_start hook ──┬── writes ~/.vibe/plugin-data/.../last-session.json
+vibe-memory-session-hook ──┬── writes ~/.vibe/plugin-data/.../last-session.json
                      │      (memories_dir for this session's project)
                      └── injects "Memory directory: … / Memory tags: …" into context
-memory tool (MCP)   ──── reads the pointer file, or the `dir` argument
+vibe-memory-server (MCP) ── reads the pointer file, or the `dir` argument
 ```
 
 The `dir` argument wins over the pointer file: concurrent sessions in different
@@ -59,5 +70,6 @@ session the right value to pass.
   own containment (`safe_resolve`, no traversal outside the memories dir).
 - Long-term, this wants to be a built-in Vibe capability with its own store
   root; this plugin is the prototype that proves the UX.
-- Each MCP tool call pays a `uv run` startup (~100 ms with a cached interpreter);
-  fine for a prototype, another argument for a native tool later.
+- The `session_start` hook and MCP server are the installed `vibe-memory`
+  executables; if `uv tool install` has not run, the plugin reports a connection
+  failure and the hook warns (fail-open).

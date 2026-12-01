@@ -1,10 +1,4 @@
-#!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.10"
-# dependencies = []
-# ///
-
-"""session_start hook: register the session's memory directory and inject the
+"""Vibe session_start hook: register the session's memory directory and inject the
 tag inventory into context.
 
 Reads the hook payload on stdin, resolves the project the way maki does
@@ -20,8 +14,7 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "server"))
-import memory_core as mc
+from vibe_memory import core as mc
 
 MAX_TAGS = 50
 

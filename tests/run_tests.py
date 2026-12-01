@@ -12,8 +12,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SERVER = ROOT / "server" / "memory_server.py"
-HOOK = ROOT / "ai.mistral.vibe" / "hooks" / "session_start.py"
+SERVER_CMD = ["uv", "run", "vibe-memory-server"]
+HOOK_CMD = ["uv", "run", "vibe-memory-session-hook"]
 
 failures = []
 
@@ -30,7 +30,7 @@ class Server:
     def __init__(self, env):
         self.env = {**os.environ, **env}
         self.proc = subprocess.Popen(
-            ["uv", "run", str(SERVER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env
+            SERVER_CMD, stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=self.env, cwd=str(ROOT)
         )
         self.next_id = 0
 
@@ -66,8 +66,8 @@ def ref_project_id(path):
 
 def check_maki_vectors():
     """Golden vectors from maki-storage/src/paths.rs tests."""
-    sys.path.insert(0, str(ROOT / "server"))
-    import memory_core as mc
+    sys.path.insert(0, str(ROOT / "src"))
+    from vibe_memory import core as mc
 
     check("fnv1a64 empty vector", mc.fnv1a_64(b"") == 0xCBF29CE484222325)
     check("fnv1a64 'a' vector", mc.fnv1a_64(b"a") == 0xAF63DC4C8601EC8C)
@@ -97,7 +97,7 @@ def main():
     hook_env.pop("PLUGIN_DATA", None)
     payload = json.dumps({"hook_event_name": "session_start", "cwd": str(project / "sub")})
     out = subprocess.run(
-        ["uv", "run", str(HOOK)], input=payload, capture_output=True, text=True, env=hook_env
+        HOOK_CMD, input=payload, capture_output=True, text=True, env=hook_env, cwd=str(ROOT)
     )
     check("hook exits 0", out.returncode == 0, out.stderr)
     resp = json.loads(out.stdout)

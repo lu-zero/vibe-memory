@@ -3,8 +3,7 @@
   "mcpServers": {
     "memory": {
       "type": "stdio",
-      "command": "uv",
-      "args": ["run", "${PLUGIN_ROOT}/server/memory_server.py"]
+      "command": "vibe-memory-server"
     }
   }
 }
