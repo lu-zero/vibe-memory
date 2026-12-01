@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vibe-memory",
+  "version": "0.1.0",
+  "description": "Persistent, project-scoped memory for Vibe. Compatible with maki's memory layout.",
+  "author": {
+    "name": "lu-zero"
+  },
+  "repository": "https://github.com/lu-zero/vibe-memory",
+  "license": "MIT",
+  "keywords": ["memory", "notes", "knowledge"],
+  "extensions": {
+    "ai.mistral.vibe": {
+      "schemaVersion": 1,
+      "displayName": "Vibe Memory"
+    }
+  }
+}

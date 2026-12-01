@@ -1,0 +1,5 @@
+[[hooks]]
+name = "memory-context"
+type = "session_start"
+description = "Resolve the project's memory directory and inject the tag inventory"
+command = "uv run \"$PLUGIN_ROOT/ai.mistral.vibe/hooks/session_start.py\""
