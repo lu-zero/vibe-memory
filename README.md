@@ -1,7 +1,7 @@
 # vibe-memory
 
 Persistent, project-scoped memory for [Vibe](https://github.com/mistralai/mistral-vibe),
-**on-disk compatible with [maki](https://github.com/bones-ai/maki)'s memory plugin**:
+**on-disk compatible with [maki](https://github.com/tontinton/maki)'s memory plugin**:
 both agents read and write the same store.
 
 ## What you get
@@ -35,7 +35,7 @@ uv tool install git+https://github.com/lu-zero/vibe-memory
 git clone https://github.com/lu-zero/vibe-memory ~/.vibe/plugins/vibe-memory
 ```
 
-Then run `/reload` in Vibe (or restart). Zero third-party dependencies; uv
+Then run `/reload-plugins` in Vibe (or restart). Zero third-party dependencies; uv
 resolves a Python >= 3.10 at install time. maki is *not* required; if it is
 installed, both tools share the store.
 
@@ -54,10 +54,10 @@ Vibe spawns plugin MCP servers with the plugin root as cwd and no session
 information, so the plugin carries the session context itself:
 
 ```
-vibe-memory-session-hook ──┬── writes ~/.vibe/plugin-data/.../last-session.json
-                     │      (memories_dir for this session's project)
-                     └── injects "Memory directory: … / Memory tags: …" into context
-vibe-memory-server (MCP) ── reads the pointer file, or the `dir` argument
+vibe-memory-session-hook ──┬── writes the pointer file (~/.vibe/plugin-data/.../last-session.json)
+                           │   (memories_dir for this session's project)
+                           └── injects "Memory directory: … / Memory tags: …" into context
+vibe-memory-server (MCP) ────── reads the pointer file, or the `dir` argument
 ```
 
 The `dir` argument wins over the pointer file: concurrent sessions in different
